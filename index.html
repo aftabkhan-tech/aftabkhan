@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discipline 2026 • Calendar</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif;}
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* HEADER */
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 24px;
+  gap:12px;
+}
+.logo{
+  font-size:22px;
+  font-weight:800;
+}
+.auth-buttons{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+}
+.auth-buttons button{
+  white-space:nowrap;
+  padding:8px 16px;
+  border-radius:20px;
+  font-weight:600;
+  cursor:pointer;
+}
+.login-btn{
+  background:transparent;
+  border:2px solid #00e5ff;
+  color:#00e5ff;
+}
+.register-btn{
+  background:#00e5ff;
+  border:none;
+  color:#002b36;
+}
+
+/* HERO */
+.hero{
+  min-height:calc(100vh - 80px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:30px;
+}
+.hero h1{font-size:46px;}
+.hero span{color:#00e5ff;}
+
+/* OVERLAY */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.5);
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:50;
+}
+.overlay.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* SLIDE PANELS */
+.slide-panel{
+  position:fixed;
+  top:0;
+  left:-340px;
+  width:320px;
+  height:100%;
+  background:#162c34;
+  padding:22px;
+  transition:.4s;
+  z-index:100;
+}
+.slide-panel.active{left:0;}
+.slide-panel h2{
+  margin-bottom:15px;
+  display:flex;
+  justify-content:space-between;
+}
+.slide-panel input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:8px;
+  border:none;
+}
+.slide-panel button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:20px;
+  background:#00e5ff;
+  font-weight:700;
+}
+
+/* MAIN APP */
+.container{
+  display:none;
+  padding:20px;
+}
+.top-controls{
+  display:flex;
+  gap:12px;
+  margin-bottom:15px;
+  overflow-x:auto;
+}
+select,button{
+  padding:8px 14px;
+  border-radius:10px;
+  border:none;
+  font-weight:600;
+}
+
+/* CALENDAR */
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(90px,1fr));
+  gap:12px;
+}
+.day{
+  height:70px;
+  border-radius:12px;
+  background:#3b515a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:600;
+  cursor:pointer;
+}
+.day.active{outline:2px solid #00e5ff;}
+.day.complete{background:#2ecc71;color:#0b2e1a;}
+.day.partial{background:#f1c40f;color:#000;}
+.day.zero{background:#e74c3c;color:#fff;}
+
+/* TASK PANEL */
+.task-panel{
+  position:fixed;
+  right:-320px;
+  top:0;
+  width:300px;
+  height:100%;
+  background:#162c34;
+  padding:20px;
+  transition:.4s;
+  z-index:120;
+}
+.task-panel.active{right:0;}
+.task-panel h3{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+.task{margin:12px 0;}
+input[type=checkbox]{transform:scale(1.2);margin-right:8px;}
+.done-btn{
+  width:100%;
+  background:#ff9f00;
+  margin-bottom:10px;
+}
+
+/* INFO */
+.info{
+  display:flex;
+  gap:15px;
+  margin-top:20px;
+  flex-wrap:wrap;
+}
+.info-box{
+  flex:1;
+  min-width:180px;
+  background:#1f3a4d;
+  padding:14px;
+  border-radius:10px;
+  text-align:center;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  .slide-panel,.task-panel{width:100%;}
+  .hero h1{font-size:34px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DISCIPLINE 2026</div>
+  <div class="auth-buttons">
+    <button class="login-btn" onclick="openLogin()">Login</button>
+    <button class="register-btn" onclick="openRegister()">Register</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Discipline beats <span>motivation</span></h1>
+</section>
+
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- LOGIN -->
+<div class="slide-panel" id="loginPanel">
+  <h2>Login <span onclick="closeAll()">❌</span></h2>
+  <input id="loginUser" placeholder="Username">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- REGISTER -->
+<div class="slide-panel" id="registerPanel">
+  <h2>Register <span onclick="closeAll()">❌</span></h2>
+  <input id="regUser" placeholder="Username">
+  <input id="regPass" type="password" placeholder="Password">
+  <button onclick="register()">Register</button>
+</div>
+
+<!-- APP -->
+<div class="container" id="app">
+  <div class="top-controls">
+    <button onclick="openTaskPanel()">➕ Tasks</button>
+    <select id="monthSelect" onchange="changeMonth()">
+      <option>January</option><option>February</option><option>March</option>
+      <option>April</option><option>May</option><option>June</option>
+      <option>July</option><option>August</option><option>September</option>
+      <option>October</option><option>November</option><option>December</option>
+    </select>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="info">
+    <div class="info-box">Completion<br><b id="monthlyCompletion">0%</b></div>
+    <div class="info-box">Skipped<br><b id="monthlySkipped">0</b></div>
+    <div class="info-box">Accuracy<br><b id="monthlyAccuracy">0%</b></div>
+  </div>
+</div>
+
+<!-- TASK PANEL -->
+<div class="task-panel" id="taskPanel">
+  <h3>Tasks <span onclick="closeAll()">❌</span></h3>
+  <button class="done-btn" onclick="markDone()">Done</button>
+  <p>Completion: <b id="completion">0%</b></p>
+
+  <div class="task"><label><input type="checkbox" data-task> DSA</label></div>
+  <div class="task"><label><input type="checkbox" data-task> WEB DEVELOPMENT</label></div>
+  <div class="task"><label><input type="checkbox" data-task> CONTENT</label></div>
+  <div class="task"><label><input type="checkbox" data-task> WORKOUT</label></div>
+  <div class="task"><label><input type="checkbox" data-task> ENGLISH SPEAKING</label></div>
+  <div class="task"><label><input type="checkbox" data-task> SELF IMPROVEMENT</label></div>
+</div>
+
+<script>
+let currentUser=null;
+let selectedDay=null;
+let selectedMonth="January";
+
+const calendar=document.getElementById("calendar");
+const checkboxes=[...document.querySelectorAll("[data-task]")];
+const completion=document.getElementById("completion");
+const monthlyCompletion=document.getElementById("monthlyCompletion");
+const monthlySkipped=document.getElementById("monthlySkipped");
+const monthlyAccuracy=document.getElementById("monthlyAccuracy");
+
+let monthData={};
+const totalTasks=checkboxes.length;
+
+function key(){return "discipline_"+currentUser}
+
+function emptyData(){
+  const d={};
+  for(const m of monthSelect.options){
+    d[m.text]=Array(31).fill(0).map(()=>Array(totalTasks).fill(false));
+  }
+  return d;
+}
+
+function save(){
+  localStorage.setItem(key(),JSON.stringify({monthData,selectedMonth}));
+}
+
+function load(){
+  const d=JSON.parse(localStorage.getItem(key()));
+  if(d){
+    monthData=d.monthData;
+    selectedMonth=d.selectedMonth;
+    monthSelect.value=selectedMonth;
+  }else{
+    monthData=emptyData();
+  }
+}
+
+function render(){
+  calendar.innerHTML="";
+  for(let i=1;i<=31;i++){
+    const el=document.createElement("div");
+    el.className="day";
+    el.textContent=i;
+    el.onclick=()=>{
+      document.querySelectorAll(".day").forEach(x=>x.classList.remove("active"));
+      el.classList.add("active");
+      selectedDay=i;
+      openTaskPanel();
+      sync();
+    };
+    const done=monthData[selectedMonth][i-1].filter(Boolean).length;
+    el.classList.add(done===0?"zero":done<totalTasks?"partial":"complete");
+    calendar.appendChild(el);
+  }
+  stats();
+}
+
+function sync(){
+  const arr=monthData[selectedMonth][selectedDay-1];
+  checkboxes.forEach((c,i)=>c.checked=arr[i]);
+  updateCompletion();
+}
+
+checkboxes.forEach((c,i)=>{
+  c.onchange=()=>{
+    monthData[selectedMonth][selectedDay-1][i]=c.checked;
+    updateCompletion();
+    save();
+    render();
+  };
+});
+
+function updateCompletion(){
+  const d=monthData[selectedMonth][selectedDay-1].filter(Boolean).length;
+  completion.textContent=Math.round(d/totalTasks*100)+"%";
+}
+
+function markDone(){ save(); render(); }
+
+function stats(){
+  let done=0,skip=0;
+  monthData[selectedMonth].forEach(day=>day.forEach(t=>t?done++:skip++));
+  const total=31*totalTasks;
+  monthlyCompletion.textContent=Math.round(done/total*100)+"%";
+  monthlySkipped.textContent=skip;
+  monthlyAccuracy.textContent=Math.round(done/total*100)+"%";
+}
+
+function changeMonth(){
+  selectedMonth=monthSelect.value;
+  save();
+  render();
+}
+
+/* AUTH */
+function openLogin(){loginPanel.classList.add("active");overlay.classList.add("active")}
+function openRegister(){registerPanel.classList.add("active");overlay.classList.add("active")}
+function openTaskPanel(){taskPanel.classList.add("active");overlay.classList.add("active")}
+function closeAll(){
+  loginPanel.classList.remove("active");
+  registerPanel.classList.remove("active");
+  taskPanel.classList.remove("active");
+  overlay.classList.remove("active");
+}
+
+function register(){
+  localStorage.setItem(regUser.value,regPass.value);
+  alert("Registered");
+  closeAll();
+}
+
+function login(){
+  if(localStorage.getItem(loginUser.value)!==loginPass.value){
+    alert("Wrong credentials");return;
+  }
+  currentUser=loginUser.value;
+  document.querySelector(".hero").style.display="none";
+  app.style.display="block";
+  load();
+  render();
+  closeAll();
+}
+</script>
+
+</body>
+</html>
